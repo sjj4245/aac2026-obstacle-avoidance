@@ -1,0 +1,81 @@
+obstacle_avoidance_node:
+  ros__parameters:
+    # ---- Topics / frames
+    scan_topic: "/scan"
+    odom_topic: "/odom_gt"
+    center_path_topic: "/path/center"
+    left_path_topic: "/path/left"      # inner boundary
+    right_path_topic: "/path/right"    # outer boundary
+    trigger_topic: "/local_path/body"  # 100 Hz: output is published on every message
+    output_body_topic: "/avoidance/local_path/body"
+    output_global_topic: "/avoidance/local_path/global"
+    marker_topic: "/avoidance/obstacles"
+    predicted_topic: "/avoidance/predicted_path"
+    body_frame: "base_footprint"
+    global_frame: "map"
+
+    # ---- Vehicle (base_footprint = midpoint between axles)
+    vehicle_length: 0.99
+    vehicle_width: 0.55
+
+    # ---- Reference driving line
+    line_type: "inside"       # inside | center
+    inside_ratio: 1.0         # 0 = centerline, 1 = full inside line
+    inside_margin: 0.10       # extra gap [m] to the inner boundary (absorbs tracking error)
+    boundary_margin: 0.05     # minimum body gap [m] to either lane boundary
+    ref_spacing: 0.10
+    center_smooth_iters: 30
+    line_smooth_iters: 200
+    max_curvature: 0.65       # steering limit is tan(0.524)/0.80 = 0.72 1/m
+
+    # ---- Pure Pursuit prediction (read-only copy of pure_pursuit.yaml; keep in sync)
+    pp_lookahead: 2.0
+    pp_wheel_base: 0.80
+    pp_max_steer: 0.524
+    pp_min_forward_x: 0.05
+    rear_axle_offset: 0.40    # rear axle behind base_footprint [m]
+    predict_step: 0.10
+    predict_distance: 6.0
+    precomp_iters: 6
+    precomp_gain: 0.7
+    fit_outer_iters: 4
+
+    # ---- Detection (on-body LiDAR)
+    max_scan_range: 8.0
+    road_edge_margin: 0.05    # walls are >= 0.25 m outside the boundaries
+    cluster_gap: 0.30
+    min_cluster_points: 2
+    assoc_dist: 0.6
+    confirm_hits: 2
+    tentative_timeout: 0.6
+    forget_timeout: 4.0
+    min_obstacle_length: 0.55 # assumed depth behind the visible face [m]
+    min_obstacle_width: 0.30
+    obstacle_inflation: 0.03
+
+    # ---- Planning
+    plan_rate: 20.0
+    plan_back: 1.5
+    horizon: 8.0
+    output_length: 5.0        # same as local_path_planner lookahead_dist
+    output_spacing: 0.2       # same as track_path_publisher waypoint spacing
+    obstacle_clearance: 0.10       # target gap (soft)
+    obstacle_hard_clearance: 0.05  # minimum gap (hard)
+    boundary_hard_margin: 0.0      # footprint must stay inside the road
+    hold_extra: 0.10
+    max_obstacles: 3
+    ramp_lengths: [3.0, 2.4, 1.8, 1.4]
+    overshoot_offsets: [0.0, 0.1, 0.2, 0.3]
+    max_simulations: 40
+    # Cost weights (a lap-time term can be added to the proxy cost in planner.plan later)
+    w_deviation: 1.0
+    w_switch: 2.0
+    w_short_ramp: 0.3
+    w_overshoot: 1.0
+    w_soft_boundary: 20.0
+    w_soft_obstacle: 20.0
+
+    # ---- Safety (empty path => pure_pursuit stops)
+    scan_timeout: 1.0
+    odom_timeout: 0.5
+    watchdog_period: 0.1
