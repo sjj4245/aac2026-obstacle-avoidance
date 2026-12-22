@@ -29,7 +29,7 @@ obstacle_avoidance_node:
     max_curvature: 0.65       # steering limit is tan(0.524)/0.80 = 0.72 1/m
 
     # ---- Pure Pursuit prediction (read-only copy of pure_pursuit.yaml; keep in sync)
-    pp_lookahead: 2.0
+    pp_lookahead: 0.9
     pp_wheel_base: 0.80
     pp_max_steer: 0.524
     pp_min_forward_x: 0.05
