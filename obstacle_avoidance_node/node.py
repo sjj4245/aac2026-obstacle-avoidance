@@ -332,7 +332,7 @@ class ObstacleAvoidanceNode(Node):
             # Unknown lateral extent while only a narrow part is visible: extend both ways.
             short = self.p['min_obstacle_width'] - (d_hi - d_lo)
             if short > 0.0:
-                d_lo, d_hi = d_lo - short, d_hi + short
+                d_lo -= 0.5 * short, d_hi += 0.5 * short
             obstacles.append(FrenetObstacle(track.id, s0, s1, d_lo, d_hi))
 
         plan = self.planner.plan(i0, pose, v_along, obstacles, self.previous_sides)
