@@ -28,7 +28,7 @@ def simulate_pure_pursuit(path_xy, pose, lookahead, wheel_base, max_steer, min_f
         seg = path_xy[j0:j0 + window]
         if len(seg) == 0:
             break
-        dx, dy = seg[:, 0] - bx, seg[:, 1] - by
+        dx, dy = seg[:, 0] - rx, seg[:, 1] - ry
         lx, ly = c * dx + s * dy, -s * dx + c * dy
         forward = lx >= min_forward_x
         if not forward.any():
