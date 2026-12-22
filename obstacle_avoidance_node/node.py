@@ -336,6 +336,14 @@ class ObstacleAvoidanceNode(Node):
             obstacles.append(FrenetObstacle(track.id, s0, s1, d_lo, d_hi))
 
         plan = self.planner.plan(i0, pose, v_along, obstacles, self.previous_sides)
+        if plan is None:                      # ← 여기부터 추가
+            # Retry with smaller margins before giving up and stopping.
+            keys = ('obstacle_hard_clearance', 'boundary_hard_margin')
+            saved = [self.p[k] for k in keys]
+            self.p[keys[0]], self.p[keys[1]] = 0.01, -0.05
+            plan = self.planner.plan(i0, pose, v_along, obstacles, self.previous_sides)
+            self.p[keys[0]], self.p[keys[1]] = saved  
+         
         self.plan_times.append(time.monotonic() - start)
         if plan is None:
             reasons = ', '.join(f'{k}:{v}' for k, v in self.planner.last_reasons.items())
